@@ -1,0 +1,120 @@
+# PyLogMaster Agent 配置文件
+# 版本: 1.0
+# 所有配置项都有合理的默认值，根据实际需求调整
+
+version: "1.0"
+
+# 日志采集器配置
+collector:
+  sources:
+    - System
+    - Security
+    - Application
+  # 采集间隔（秒），建议5-60秒
+  collect_interval: 5
+  # 批量处理大小
+  batch_size: 100
+  # 是否启用实时采集
+  enable_realtime: true
+  # 启动模式: incremental（增量）或 full（全量）
+  startup_mode: incremental
+  # 单批次最大事件数
+  max_events_per_batch: 1000
+
+# 数据库配置
+database:
+  # 数据库文件路径
+  path: data/agent.db
+  # 数据保留天数
+  retention_days: 30
+  # 最大数据库大小（MB）
+  max_size_mb: 500
+  # 是否启用自动备份
+  backup_enabled: true
+  # 备份间隔（小时）
+  backup_interval_hours: 24
+  # 备份目录
+  backup_dir: data/backups
+
+# AI分析配置
+ai:
+  # AI提供商: OPENAI, CLAUDE, GEMINI, QWEN, ERNIE, LM_STUDIO, OLLAMA, CUSTOM
+  provider: LM_STUDIO
+  # API密钥（LM_STUDIO和OLLAMA不需要）
+  api_key: ""
+  # API基础URL
+  base_url: http://localhost:1234/v1
+  # 模型名称（需要与LM Studio中加载的模型名称一致）
+  model: meta-llama-3.1-8b-instruct
+  # 最大token数
+  max_tokens: 2000
+  # 温度参数（0-2）
+  temperature: 0.7
+  # 请求超时（秒）
+  timeout: 60
+  # 并发请求数（1-10）
+  concurrency: 3
+  # 批处理大小（1-50）
+  batch_size: 10
+  # 是否启用AI分析
+  enabled: true
+
+# 异常检测配置
+anomaly_detection:
+  # 是否启用异常检测
+  enabled: true
+  # 学习周期（天）
+  learning_period_days: 7
+  # 检测灵敏度（0-100）
+  sensitivity: 70
+  # 是否自动学习基线
+  auto_baseline: true
+  # 最小样本数
+  min_samples: 100
+
+# 告警配置
+alert:
+  # 是否启用告警
+  enabled: true
+  # 告警通道: desktop, tray_icon, email, sms, webhook, log
+  channels:
+    - desktop
+    - tray_icon
+  # 是否启用告警抑制
+  suppression_enabled: true
+  # 抑制时间窗口（秒）
+  suppression_window: 300
+  # 邮件收件人列表
+  email_recipients: []
+  # Webhook URL
+  webhook_url: ""
+
+# 日志配置
+logger:
+  # 日志级别: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  level: INFO
+  # 日志目录
+  log_dir: logs
+  # 日志保留天数
+  retention_days: 30
+  # 单个日志文件最大大小（MB）
+  max_file_size_mb: 10
+  # 是否启用控制台输出
+  console_enabled: true
+
+# 用户界面配置
+ui:
+  # 主题: light, dark, auto
+  theme: auto
+  # 语言: zh_CN, en_US
+  language: zh_CN
+  # 数据刷新间隔（秒）
+  refresh_interval: 5
+  # 是否显示托盘图标
+  show_tray_icon: true
+  # 最小化到托盘
+  minimize_to_tray: true
+  # 启动时最小化
+  start_minimized: false
+  # 开机自启动（需要管理员权限）
+  auto_start: false

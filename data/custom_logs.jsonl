@@ -1,0 +1,2 @@
+{"time": "2026-01-05T10:30:00Z", "severity": "ERROR", "component": "AuthService", "msg": "Authentication failed for user: admin"}
+{"time": "2026-01-05T10:30:01Z", "severity": "INFO", "component": "AuthService", "msg": "User logged in successfully"}

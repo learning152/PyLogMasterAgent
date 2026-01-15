@@ -1,0 +1,440 @@
+# -*- coding: utf-8 -*-
+# PyLogMaster Agent 预置规则配置
+# 版本: 1.0
+# 说明: 定义常见安全事件的检测规则
+
+version: "1.0"
+description: "PyLogMaster Agent 预置安全检测规则"
+
+rules:
+  # ========== 登录安全规则 ==========
+
+  - name: "login_failure_multiple"
+    description: "检测短时间内的多次登录失败"
+    category: "登录安全"
+    severity: "High"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 4625
+      - field: "event_id"
+        operator: "count_in_window"
+        value: {">": 5}
+        window_seconds: 300
+    actions:
+      - type: "alert"
+        params:
+          title: "多次登录失败检测"
+          message: "检测到5分钟内超过5次登录失败尝试，可能存在暴力破解攻击"
+
+  - name: "login_failure_count_exceeded"
+    description: "检测大量登录失败"
+    category: "登录安全"
+    severity: "Critical"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "in"
+        value: [4625, 4624]
+      - field: "event_id"
+        operator: "count_in_window"
+        value: {">": 10}
+        window_seconds: 60
+    actions:
+      - type: "alert"
+        params:
+          title: "暴力破解攻击"
+          message: "检测到1分钟内超过10次登录失败，极可能正在遭受暴力破解攻击"
+
+  - name: "login_success_after_failure"
+    description: "检测登录失败后的成功登录（可能被破解）"
+    category: "登录安全"
+    severity: "High"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 4624
+    actions:
+      - type: "alert"
+        params:
+          title: "可疑登录成功"
+          message: "检测到之前有失败记录的用户登录成功，请确认是否为本人操作"
+
+  # ========== 权限提升规则 ==========
+
+  - name: "privilege_escalation"
+    description: "检测权限提升操作"
+    category: "权限管理"
+    severity: "Critical"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "in"
+        value: [4672, 4673, 4674]
+    actions:
+      - type: "alert"
+        params:
+          title: "权限提升检测"
+          message: "检测到敏感权限被分配，请确认是否为授权操作"
+
+  - name: "admin_group_change"
+    description: "检测管理员组成员变更"
+    category: "权限管理"
+    severity: "High"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "in"
+        value: [4728, 4732, 4733, 4756]
+    actions:
+      - type: "alert"
+        params:
+          title: "管理员组变更"
+          message: "检测到管理员组成员发生变更，请确认是否为授权操作"
+
+  - name: "special_privilege_assigned"
+    description: "检测特殊权限分配"
+    category: "权限管理"
+    severity: "High"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 4672
+    actions:
+      - type: "alert"
+        params:
+          title: "特殊权限分配"
+          message: "检测到特殊权限被分配给用户，请确认是否为授权操作"
+
+  # ========== 恶意软件规则 ==========
+
+  - name: "malware_detection"
+    description: "检测恶意软件相关事件"
+    category: "恶意软件"
+    severity: "Critical"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "in"
+        value: [1116, 1118, 1119]
+    actions:
+      - type: "alert"
+        params:
+          title: "恶意软件检测"
+          message: "检测到可能的恶意软件活动，请立即检查系统"
+
+  - name: "suspicious_process"
+    description: "检测可疑进程创建"
+    category: "恶意软件"
+    severity: "High"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 4688
+      - field: "description"
+        operator: "contains"
+        value: "powershell"
+      - field: "description"
+        operator: "contains"
+        value: "-encoded"
+    actions:
+      - type: "alert"
+        params:
+          title: "可疑PowerShell命令"
+          message: "检测到可能使用编码命令的PowerShell进程，可能是恶意行为"
+
+  - name: "suspicious_wmi_execution"
+    description: "检测可疑WMI执行"
+    category: "恶意软件"
+    severity: "High"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 4688
+      - field: "description"
+        operator: "contains"
+        value: "wmic.exe"
+    actions:
+      - type: "alert"
+        params:
+          title: "可疑WMI执行"
+          message: "检测到可能的WMI命令执行，可能是横向移动活动"
+
+  # ========== 服务异常规则 ==========
+
+  - name: "service_stop_critical"
+    description: "检测关键服务停止"
+    category: "服务监控"
+    severity: "High"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 7036
+      - field: "description"
+        operator: "contains"
+        value: "Windows Firewall"
+    actions:
+      - type: "alert"
+        params:
+          title: "防火墙服务停止"
+          message: "Windows防火墙服务已停止，请立即检查"
+
+  - name: "service_installation"
+    description: "检测新服务安装"
+    category: "服务监控"
+    severity: "Warning"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 7045
+    actions:
+      - type: "log"
+        params:
+          message: "检测到新服务安装"
+
+  - name: "service_crash"
+    description: "检测服务崩溃"
+    category: "服务监控"
+    severity: "Warning"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 7034
+    actions:
+      - type: "log"
+        params:
+          message: "检测到服务意外终止"
+
+  # ========== 网络连接规则 ==========
+
+  - name: "suspicious_remote_login"
+    description: "检测可疑的远程登录"
+    category: "网络安全"
+    severity: "High"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "in"
+        value: [4624, 4776, 4778]
+    actions:
+      - type: "alert"
+        params:
+          title: "远程登录检测"
+          message: "检测到远程桌面登录，请确认是否为授权访问"
+
+  - name: "network_share_access"
+    description: "检测网络共享访问"
+    category: "网络安全"
+    severity: "Info"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "in"
+        value: [5140, 5145]
+    actions:
+      - type: "log"
+        params:
+          message: "检测到网络共享访问"
+
+  - name: "multiple_failed_rdp"
+    description: "检测RDP暴力破解"
+    category: "网络安全"
+    severity: "Critical"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 4625
+      - field: "description"
+        operator: "contains"
+        value: "port 3389"
+      - field: "event_id"
+        operator: "count_in_window"
+        value: {">": 10}
+        window_seconds: 300
+    actions:
+      - type: "alert"
+        params:
+          title: "RDP暴力破解攻击"
+          message: "检测到针对RDP服务的暴力破解攻击，请立即处理"
+
+  # ========== 系统变更规则 ==========
+
+  - name: "registry_change"
+    description: "检测关键注册表变更"
+    category: "系统变更"
+    severity: "Warning"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "in"
+        value: [4657, 4663]
+    actions:
+      - type: "log"
+        params:
+          message: "检测到注册表变更"
+
+  - name: "system_time_change"
+    description: "检测系统时间变更"
+    category: "系统变更"
+    severity: "High"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 4616
+    actions:
+      - type: "alert"
+        params:
+          title: "系统时间变更"
+          message: "检测到系统时间被修改，可能影响日志审计"
+
+  - name: "audit_policy_change"
+    description: "检测审计策略变更"
+    category: "系统变更"
+    severity: "High"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "in"
+        value: [4719, 4902, 4906, 4907]
+    actions:
+      - type: "alert"
+        params:
+          title: "审计策略变更"
+          message: "检测到审计策略被修改，可能影响安全监控"
+
+  # ========== 账户管理规则 ==========
+
+  - name: "account_created"
+    description: "检测新账户创建"
+    category: "账户管理"
+    severity: "Warning"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "in"
+        value: [4720, 4722]
+    actions:
+      - type: "alert"
+        params:
+          title: "新账户创建"
+          message: "检测到新账户被创建，请确认是否为授权操作"
+
+  - name: "account_deleted"
+    description: "检测账户删除"
+    category: "账户管理"
+    severity: "High"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "in"
+        value: [4726, 4725]
+    actions:
+      - type: "alert"
+        params:
+          title: "账户删除"
+          message: "检测到账户被删除，请确认是否为授权操作"
+
+  - name: "account_locked"
+    description: "检测账户锁定"
+    category: "账户管理"
+    severity: "Warning"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 4740
+    actions:
+      - type: "alert"
+        params:
+          title: "账户锁定"
+          message: "检测到账户被锁定，可能是暴力破解攻击"
+
+  # ========== 文件系统规则 ==========
+
+  - name: "audit_file_delete"
+    description: "检测敏感文件删除"
+    category: "文件系统"
+    severity: "Warning"
+    enabled: true
+    conditions:
+      - field: "channel"
+        operator: "=="
+        value: "Security"
+      - field: "event_id"
+        operator: "=="
+        value: 4663
+    actions:
+      - type: "log"
+        params:
+          message: "检测到文件对象删除"
+
+  - name: "process_creation_full_cmd"
+    description: "记录进程创建完整命令行"
+    category: "文件系统"
+    severity: "Info"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 4688
+    actions:
+      - type: "log"
+        params:
+          message: "进程创建事件"
+
+  # ========== 清除痕迹规则 ==========
+
+  - name: "log_cleared"
+    description: "检测日志清除行为"
+    category: "清除痕迹"
+    severity: "Critical"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 1102
+    actions:
+      - type: "alert"
+        params:
+          title: "日志清除检测"
+          message: "检测到事件日志被清除，可能是攻击者清除痕迹"
+
+  - name: "security_log_disabled"
+    description: "检测安全日志被禁用"
+    category: "清除痕迹"
+    severity: "Critical"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "in"
+        value: [1100, 1101]
+    actions:
+      - type: "alert"
+        params:
+          title: "安全日志被禁用"
+          message: "检测到安全日志服务被停止或禁用，可能是恶意行为"
+
+  - name: "audit_log_cleared"
+    description: "检测审计日志清除"
+    category: "清除痕迹"
+    severity: "Critical"
+    enabled: true
+    conditions:
+      - field: "event_id"
+        operator: "=="
+        value: 517
+    actions:
+      - type: "alert"
+        params:
+          title: "审计日志清除"
+          message: "检测到审计日志被清除，可能是攻击者清除痕迹"

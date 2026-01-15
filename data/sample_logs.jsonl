@@ -1,0 +1,4 @@
+{"timestamp": "2026-01-05T10:30:00Z", "event_id": 1001, "level": "ERROR", "source": "Application", "message": "Database connection failed", "computer": "SERVER-01", "user": "system"}
+{"timestamp": "2026-01-05T10:30:01Z", "event_id": 1002, "level": "INFO", "source": "Application", "message": "Retrying database connection..."}
+{"timestamp": "2026-01-05T10:30:02Z", "event_id": 1003, "level": "ERROR", "source": "System", "message": "Disk space low on C: drive", "computer": "SERVER-01"}
+{"timestamp": "2026-01-05T10:30:03Z", "event_id": 1004, "level": "WARNING", "source": "Security", "message": "Multiple failed login attempts", "user": "admin", "channel": "Security"}

@@ -1,0 +1,86 @@
+# PyLogMaster Agent - 工作流配置文件
+# 本文件定义日志分析工作流的运行参数
+
+workflow:
+  name: "log_analysis_pipeline"
+  enabled: true
+
+  # 日志源配置
+  sources:
+    - Application
+    - System
+    - Security
+
+  # 批次配置
+  batch_size: 10              # 每批次事件数
+  collect_interval: 5         # 批次间间隔(秒)
+
+  # 采集配置
+  startup_mode: incremental   # incremental/full
+  max_events_per_source: 0     # 单个源最大事件数（默认0=不限制，由AI分析窗口传入）
+
+  # 节点配置
+  nodes:
+    collector:
+      enabled: true
+      class: "BatchCollectorNode"
+    analyzer:
+      enabled: true
+      class: "AIAnalyzerBranch"
+    rules:
+      enabled: true
+      class: "RuleEvaluationBranch"
+
+  # 状态持久化
+  persistence:
+    enabled: true
+    interval: 10  # 状态保存间隔(秒)
+
+  # 工作流优化配置
+  # 完成条件配置
+  finish_timeout: 60.0        # 发送线程空闲超时时间（秒），默认60秒
+
+  # 停止控制配置
+  stop_control:
+    graceful_timeout: 30.0     # 优雅停止超时时间（秒），默认30秒
+    force_timeout: 1.0         # 强制停止超时时间（秒），默认1秒
+
+  # 批量存储配置
+  storage:
+    batch_size: 10             # 批量保存大小（结果数量），默认10
+    retry_count: 3             # 最大重试次数，默认3次
+    retry_delay: 1.0           # 基础重试延迟（秒），默认1.0秒
+
+  # 并发分析配置（TASK-5-8）
+  concurrency:
+    local_model_concurrency: 1     # 本地模型并发数（默认: 1）
+    remote_api_concurrency: 3      # 第三方 API 并发数（默认: 3）
+    adaptive_concurrency: false    # 自适应并发（默认: false）
+    max_concurrency: 10            # 最大并发数（默认: 10）
+    concurrency_timeout: 30.0      # 并发超时（秒）（默认: 30）
+
+# AI 分析配置
+ai:
+  # 本地模型配置（LM Studio）
+  local:
+    enabled: true
+    base_url: http://127.0.0.1:1234/v1
+    endpoint: /v1/responses        # 固定使用此接口
+    model: meta-llama-3.1-8b-instruct
+    concurrency: 2                 # 本地并发数
+    timeout: 60
+
+  # 第三方模型配置（降级/备选）
+  fallback:
+    enabled: false                 # 是否启用降级
+    provider: openai               # openai | azure | anthropic
+    api_key: ""                    # API Key
+    base_url: https://api.openai.com/v1
+    model: gpt-4
+    timeout: 60
+
+  # 分析参数
+  analysis:
+    temperature: 0.7
+    max_tokens: 4000
+    system_prompt: "你是 Windows 事件日志分析专家。"

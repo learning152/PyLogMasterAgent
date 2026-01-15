@@ -1,0 +1,63 @@
+{
+  "workflow": {
+    "name": "log_analysis_pipeline",
+    "enabled": true,
+    "sources": [
+      "Application",
+      "Security",
+      "Setup"
+    ],
+    "batch_size": 10,
+    "collect_interval": 5,
+    "ai_batch_size": 10,
+    "buffer_size": 3,
+    "startup_mode": "incremental",
+    "max_events_per_source": 10,
+    "collector_startup_delay": 0.5,
+    "sender_startup_delay": 0.3,
+    "finish_timeout": 60.0,
+    "stop_control": {
+      "graceful_timeout": 30.0,
+      "force_timeout": 1.0
+    },
+    "completion": {
+      "workflow_timeout": 300.0,
+      "check_interval": 0.1,
+      "log_progress_interval": 30.0,
+      "auto_reset": true
+    },
+    "storage": {
+      "batch_size": 10,
+      "retry_count": 3,
+      "retry_delay": 1.0
+    },
+    "concurrency": {
+      "local_model_concurrency": 1,
+      "remote_api_concurrency": 3,
+      "adaptive_concurrency": false,
+      "max_concurrency": 10,
+      "concurrency_timeout": 30.0
+    },
+    "persistence": {
+      "enabled": false,
+      "interval": 10
+    },
+    "nodes": {
+      "collector": {
+        "enabled": false,
+        "class": "BatchCollectorNode",
+        "config": {}
+      },
+      "analyzer": {
+        "enabled": true,
+        "class": "AIAnalyzerNode",
+        "config": {}
+      },
+      "rules": {
+        "enabled": false,
+        "class": "RuleEvaluationNode",
+        "config": {}
+      }
+    }
+  }
+}

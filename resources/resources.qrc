@@ -1,0 +1,23 @@
+<RCC>
+    <qresource prefix="icons">
+        <!-- 应用程序图标占位符 -->
+        <file>icons/app_icon.png</file>
+        <file>icons/app_icon_16.png</file>
+        <file>icons/app_icon_32.png</file>
+        <file>icons/app_icon_48.png</file>
+        <file>icons/app_icon_64.png</file>
+        <file>icons/app_icon_128.png</file>
+        <file>icons/app_icon_256.png</file>
+
+        <!-- 状态图标 -->
+        <file>icons/normal.png</file>
+        <file>icons/stopped.png</file>
+        <file>icons/alert.png</file>
+        <file>icons/warning.png</file>
+    </qresource>
+
+    <qresource prefix="images">
+        <!-- Logo图片 -->
+        <file>logo.png</file>
+    </qresource>
+</RCC>
